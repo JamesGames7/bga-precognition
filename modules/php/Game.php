@@ -18,14 +18,12 @@ declare(strict_types=1);
 
 namespace Bga\Games\Precognition;
 
-use Bga\Games\Precognition\States\PlayerTurn;
-use Bga\GameFramework\Components\Counters\PlayerCounter;
+use Bga\Games\Precognition\States\Setup;
+use Bga\GameFramework\Helpers\Collection;
 
 class Game extends \Bga\GameFramework\Table
 {
-    public static array $CARD_TYPES;
-
-    public PlayerCounter $playerEnergy;
+    public Collection $cardList;
 
     /**
      * Your global variables labels:
@@ -40,32 +38,20 @@ class Game extends \Bga\GameFramework\Table
     {
         parent::__construct();
 
-        $this->playerEnergy = $this->bga->counterFactory->createPlayerCounter('energy');
+        $this->cardList = new Collection([
+            new Card(Resource::Food, 4, Resource::Battery, 2, 1, 3, 2, 0),
+            new Card(Resource::Human, 2, Resource::Ymune, 1, 0, 2, 1, 1),
+            new Card(Resource::Battery, 2, Resource::Human, 3, 1, 3, 2, 2),
+            new Card(Resource::Ymune, -1, Resource::Food, 7, 4, 5, 3, 3)
+        ]);
 
-        self::$CARD_TYPES = [
-            1 => [
-                "card_name" => clienttranslate('Troll'), // ...
-            ],
-            2 => [
-                "card_name" => clienttranslate('Goblin'), // ...
-            ],
-            // ...
-        ];
-
-        /* example of notification decorator.
         // automatically complete notification args when needed
         $this->bga->notify->addDecorator(function(string $message, array $args) {
             if (isset($args['player_id']) && !isset($args['player_name']) && str_contains($message, '${player_name}')) {
                 $args['player_name'] = $this->getPlayerNameById($args['player_id']);
             }
-        
-            if (isset($args['card_id']) && !isset($args['card_name']) && str_contains($message, '${card_name}')) {
-                $args['card_name'] = self::$CARD_TYPES[$args['card_id']]['card_name'];
-                $args['i18n'][] = ['card_name'];
-            }
-            
             return $args;
-        });*/
+        });
     }
 
     /**
@@ -132,7 +118,6 @@ class Game extends \Bga\GameFramework\Table
         $result["players"] = $this->getCollectionFromDb(
             "SELECT `player_id` AS `id`, `player_score` AS `score` FROM `player`"
         );
-        $this->playerEnergy->fillResult($result);
 
         // TODO: Gather all information about current game situation (visible by player $currentPlayerId).
 
@@ -145,12 +130,11 @@ class Game extends \Bga\GameFramework\Table
      */
     protected function setupNewGame($players, $options = [])
     {
-        $this->playerEnergy->initDb(array_keys($players), initialValue: 2);
-
         // Set the colors of the players with HTML color code. The default below is red/green/blue/orange/brown. The
         // number of colors defined here must correspond to the maximum number of players allowed for the gams.
         $gameinfos = $this->getGameinfos();
         $default_colors = $gameinfos['player_colors'];
+        $query_values = [];
 
         foreach ($players as $player_id => $player) {
             // Now you can access both $player_id and $player array
@@ -190,7 +174,7 @@ class Game extends \Bga\GameFramework\Table
         // Activate first player once everything has been initialized and ready.
         $this->activeNextPlayer();
 
-        return PlayerTurn::class;
+        return Setup::class;
     }
 
     /**

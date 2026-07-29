@@ -9,9 +9,18 @@ interface PrecognitionGamedatas extends Gamedatas<PrecognitionPlayer> {
 /*
  * Describe here the types for your state args
  */
-interface PlayerTurnArgs {
-    
+interface Card {
+    bane: number;
+    bonusGained: number;
+    bonusResource: resource;
+    gained: number;
+    humanCost: number;
+    pos: number;
+    resource: resource;
+    season: number;
 }
+
+type resource = "Food" | "Human" | "Battery" | "Ymune" | "Doctor" | "Protector";
 
 /*
  * Describe here the types for your notif args
