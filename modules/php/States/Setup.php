@@ -18,7 +18,7 @@ class Setup extends GameState
 
 			// optional
 			description: clienttranslate('Setting up the game'),
-			transitions: [],
+			transitions: ["" => DrawCards::class], // LINK /Users/connor/Documents/Coding/BGA/Precognition/modules/php/States/DrawCards.php
 		);
 	}
 
@@ -30,5 +30,6 @@ class Setup extends GameState
 
 	function onEnteringState(int $activePlayerId) {
 		// the code to run when entering the state
+		$this->bga->playerScore->setAll(4);
 	}
 }

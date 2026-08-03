@@ -1,7 +1,7 @@
 
 -- ------
 -- BGA framework: Gregory Isabelli & Emmanuel Colin & BoardGameArena
--- Precognition implementation : © Connor Rask <connor@srask.ca>
+-- Precognition implementation : © Connor Rask connor@srask.ca
 -- 
 -- This code has been produced on the BGA studio platform for use on http://boardgamearena.com.
 -- See http://en.boardgamearena.com/#!doc/Studio for more information.
@@ -30,9 +30,10 @@ CREATE TABLE IF NOT EXISTS `card` (
 
 -- Example 2: add a custom field to the standard "player" table
 ALTER TABLE `player` ADD `food` INT UNSIGNED NOT NULL DEFAULT 8;
-ALTER TABLE `player` ADD `humans` INT UNSIGNED NOT NULL DEFAULT 4;
 ALTER TABLE `player` ADD `contaminated` INT UNSIGNED NOT NULL DEFAULT 0;
 ALTER TABLE `player` ADD `bane` INT UNSIGNED NOT NULL DEFAULT 0;
 ALTER TABLE `player` ADD `doctors` INT UNSIGNED NOT NULL DEFAULT 1;
 ALTER TABLE `player` ADD `protectors` INT UNSIGNED NOT NULL DEFAULT 0;
 ALTER TABLE `player` ADD `batteries` JSON;
+
+-- TODO different machine tiles
